@@ -43,6 +43,7 @@ function LiveViewCount({ slug, initialViews }: { slug: string; initialViews: num
 export default function BlogsExperience({ posts }: { posts: BlogPost[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
+  const [categorySearch, setCategorySearch] = useState("");
   const [page, setPage] = useState(1);
 
   const categories = useMemo(
@@ -62,6 +63,9 @@ export default function BlogsExperience({ posts }: { posts: BlogPost[] }) {
       return matchesCategory && matchesQuery;
     });
   }, [category, posts, query]);
+  const visibleCategories = categories.filter((item) =>
+    item.toLowerCase().includes(categorySearch.trim().toLowerCase())
+  );
 
   const pinnedPosts = filteredPosts.slice(0, 2);
   const restPosts = filteredPosts.slice(2);
@@ -170,20 +174,12 @@ export default function BlogsExperience({ posts }: { posts: BlogPost[] }) {
               />
             </label>
 
-            <div className="mt-5 flex flex-wrap gap-2">
-              {categories.map((item) => (
-                <button
-                  key={item}
-                  onClick={() => { setCategory(item); setPage(1); }}
-                  className={`border px-4 py-1.5 text-[0.65rem] uppercase tracking-[0.1em] transition ${category === item
-                      ? "border-[#0a0a0a] bg-violet-700 text-[#f5f1ea]"
-                      : "border-[#d4cfc6] bg-white text-[#6b6560] hover:border-violet-700 hover:text-[#0a0a0a]"
-                    }`}
-                  style={{ fontFamily: F_MONO }}
-                >
-                  {item}
-                </button>
-              ))}
+            <div className="mt-5 max-w-md">
+              <label className="mb-2 block text-[0.65rem] uppercase tracking-[0.12em] text-[#6b6560]" style={{ fontFamily: F_MONO }} htmlFor="category-search">Filter by category</label>
+              <input id="category-search" value={categorySearch} onChange={(e) => setCategorySearch(e.target.value)} placeholder="Search categories…" className="w-full border border-[#d4cfc6] bg-white px-4 py-2.5 text-sm outline-none focus:border-violet-600" style={{ fontFamily: F_SANS }} />
+              <select aria-label="Choose article category" value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} className="mt-2 w-full border border-[#d4cfc6] bg-white px-4 py-3 text-sm text-[#0a0a0a]" style={{ fontFamily: F_SANS }}>
+                {visibleCategories.length ? visibleCategories.map((item) => <option key={item} value={item}>{item}</option>) : <option value={category}>{category}</option>}
+              </select>
             </div>
           </div>
         </div>

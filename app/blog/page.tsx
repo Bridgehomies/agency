@@ -89,10 +89,10 @@ export default async function BlogPage() {
       <Navbar />
       <BlogsExperience posts={posts} />
       {posts.length > 17 && (
-        <nav
-          aria-labelledby="blog-archive-heading"
+        <details
           className="mx-auto max-w-[1340px] border-t border-[#d4cfc6] px-6 py-14 md:px-12"
         >
+          <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-600">
             Article directory
           </p>
@@ -106,6 +106,7 @@ export default async function BlogPage() {
             Browse older articles directly by title. Every published post has a
             link here, including posts beyond the interactive list’s first page.
           </p>
+          </summary>
           <ul className="mt-8 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {posts.slice(17).map((post) => (
               <li key={post.slug} className="border-t border-zinc-200 py-3">
@@ -118,7 +119,7 @@ export default async function BlogPage() {
               </li>
             ))}
           </ul>
-        </nav>
+        </details>
       )}
       <Footer />
     </>
