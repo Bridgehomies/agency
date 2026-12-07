@@ -18,11 +18,11 @@
 // reference `var(--font-bebas)`, `var(--font-dm-sans)`, etc. — as the two
 // fixed components in this pass already do.
 
+import localFont from "next/font/local";
 import {
   Bebas_Neue,
   Libre_Baskerville,
   IBM_Plex_Mono,
-  IBM_Plex_Sans,
   Playfair_Display,
   DM_Sans,
   JetBrains_Mono,
@@ -53,9 +53,14 @@ export const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
-export const ibmPlexSans = IBM_Plex_Sans({
-  weight: ["300", "400", "500"],
-  subsets: ["latin"],
+// Google can return extensionless URLs for this family that break Next.js's
+// font loaders. Bundle these weights locally to keep production builds stable.
+export const ibmPlexSans = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-sans/300.ttf", weight: "300", style: "normal" },
+    { path: "./fonts/ibm-plex-sans/400.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/ibm-plex-sans/500.ttf", weight: "500", style: "normal" },
+  ],
   display: "swap",
   preload: false,
   variable: "--font-plex-sans",
