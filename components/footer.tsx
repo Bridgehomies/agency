@@ -216,21 +216,21 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="grid grid-cols-1 md:grid-cols-3 border-t border-white/[0.08]">
-        <div className="flex items-center px-10 py-[18px] md:border-r md:border-white/[0.08]">
+        <div className="flex items-center px-6 lg:px-10 py-[18px] md:border-r md:border-white/[0.08]">
           <span className="text-[11px] text-white/18 tracking-[0.3px]">
             © {new Date().getFullYear()} Bridge Homies. All rights reserved.
           </span>
         </div>
 
-        <div className="flex items-center justify-center px-10 py-[18px] border-t border-white/[0.08] md:border-t-0 md:border-r md:border-white/[0.08]">
+        <div className="flex items-center justify-center px-6 lg:px-10 py-[18px] border-t border-white/[0.08] md:border-t-0 md:border-r md:border-white/[0.08]">
           <span className="w-[7px] h-[7px] rounded-full bg-emerald-400 animate-pulse mr-2 shrink-0" />
-          <span className="text-[11px] text-white/30 tracking-[0.5px]">
+          <span className="text-[11px] text-white/30 tracking-[0.5px] whitespace-nowrap">
             Open for new projects
           </span>
         </div>
 
-        <div className="flex items-center justify-end px-10 py-[18px] border-t border-white/[0.08] md:border-t-0">
-          <div className="flex gap-[18px]">
+        <div className="flex items-center justify-start md:justify-end px-6 lg:px-10 py-[18px] border-t border-white/[0.08] md:border-t-0">
+          <div className="flex flex-wrap justify-start md:justify-end gap-x-4 gap-y-2 lg:gap-[18px]">
             {SOCIALS.map((s) => (
               <a
                 key={s.label}

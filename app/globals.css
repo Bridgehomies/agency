@@ -64,6 +64,16 @@
     overflow-x: hidden;
   }
 
+  /* Prevent unstyled third-party or extension iframes appended to <body> from creating whitespace below the footer */
+  body > iframe:not([style*="position: fixed"]):not([style*="position:fixed"]) {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
   /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 8px;
