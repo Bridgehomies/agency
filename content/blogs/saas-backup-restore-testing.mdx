@@ -1,0 +1,95 @@
+---
+id: "saas-backup-restore-testing"
+slug: "saas-backup-restore-testing"
+title: "SaaS Backup Restore Testing: How to Run a Recovery Drill"
+excerpt: "Set recovery targets, restore to an isolated environment, and verify that customers could use the recovered application."
+author: "Bridge Homies Team"
+authorRole: "Cloud and DevOps"
+date: "2026-12-10"
+readTime: "7 min read"
+category: "SaaS Platforms"
+tags: ["Backup Restore Testing", "Disaster Recovery", "SaaS Reliability", "Cloud and DevOps"]
+coverImage: "/uploads/blog/saas-backup-restore-testing-riverside-archive.png"
+views: 0
+published: true
+seoTitle: "SaaS Backup Restore Testing: Run a Recovery Drill"
+seoDescription: "Run a SaaS backup restore test, measure recovery time and data loss against RTO and RPO, and verify that restored customer workflows work."
+schemaType: "TechArticle"
+faq:
+  - question: "What is a SaaS backup restore test?"
+    answer: "It is a rehearsal in which you restore data into an isolated environment, verify its integrity, and test the customer workflows that depend on it. Measure recovery time and the observed data-loss window against your targets."
+  - question: "What is the difference between RTO and RPO?"
+    answer: "The recovery time objective is the maximum downtime your team plans to tolerate. The recovery point objective is the maximum acceptable window of data loss, measured backward from the incident."
+  - question: "What should you restore besides the database?"
+    answer: "Inventory what the critical workflow requires, including uploaded files, application configuration, a compatible release, and recovery access to keys and credentials. Rebuild derived data from its source when the rebuild fits your recovery target."
+  - question: "How often should SaaS teams test backup restoration?"
+    answer: "Schedule recurring drills based on the impact of data loss and the pace of system changes. Retest after changes to storage, access, backup configuration, or critical workflows, and repeat any drill that misses its targets after fixing the cause."
+  - question: "Can a restore drill prove that disaster recovery will work?"
+    answer: "A drill provides evidence for the scenario, data volume, and dependencies it exercised. A production-sized restore, loss of cloud access, regional outage, or traffic cutover may require separate tests."
+---
+
+# SaaS Backup Restore Testing: How to Run a Recovery Drill
+
+A SaaS backup restore test answers three questions. Can you recover usable data, how much recent customer activity would you lose, and how long would it take to get a critical workflow working again? Run the drill against an isolated copy. Verify the recovered data and complete a task through the application before recording a pass. [AWS Well-Architected guidance on recovery testing](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp04.html)
+
+If backup and recovery are on your 2027 roadmap, use the first drill to learn where the time goes before committing to a recovery target or buying additional infrastructure. Start with one workflow customers need to resume first, such as opening and downloading a document from a shared workspace.
+
+## Set recovery targets and decide what counts as recovered
+
+The **recovery time objective (RTO)** is the longest outage you plan to tolerate for the workflow. The **recovery point objective (RPO)** is the longest acceptable window of data loss, measured backward from the incident. Set both with the people who own the workflow and know what customers can recreate. A lost upload may be easy to retry while a lost approval history may be difficult to reconstruct. [Google Cloud disaster recovery planning guide](https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide)
+
+Write down the point at which customers could use the workflow again. For the document example, an authorized user should be able to sign in, find a known document, download its contents, and save a permitted change. An account in another tenant should be unable to open that same document. If the recovery plan allows a read-only reopening, record that milestone separately from the return of writes.
+
+Start the drill clock at the simulated incident and mark detection, restore start, infrastructure readiness, and workflow validation separately. If the drill starts with the incident already declared, label the outcome as recovery after declaration and measure detection separately. Record the latest verified consistent data point for the workflow. A successful restore of the database and a successful restore of the file store can still leave references to missing files if the two copies represent different points in time.
+
+## Map everything the workflow needs
+
+Trace the workflow from sign-in to the last write. For each dependency, record where the recovery copy lives, how to access or rebuild it, who can do that during an outage, and what confirms it works. AWS recommends classifying data by criticality and timing rebuilds before relying on them. [AWS Well-Architected guidance on backup scope](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html)
+
+| Dependency | What to verify during the drill |
+| --- | --- |
+| Application database | A known document record, its owning tenant, and expected permissions are present at the chosen recovery point. |
+| File storage | Sample records resolve to readable files. Where a known checksum exists, the restored bytes match it. |
+| Application release and configuration | An available release can run against the restored schema. Document where responders get deployment configuration and approved access to decryption keys. |
+| Identity and integrations | Test users can authenticate. Test endpoints receive expected calls while live billing, notifications, and external writes stay disabled. |
+| Queues and derived data | Timed rebuilds fit the recovery window. Any required replay is tested in isolation for duplicate or missing work. |
+
+If you're scoping [SaaS product development](/saas-product-development) for a shared database, define whether the recovery plan needs to cover one tenant at a time. A whole-database restore may recover the system after a broad incident. Recovering one tenant's deleted records without rolling back everyone else's later changes requires its own drill.
+
+## Run the drill in an isolated environment
+
+1. **Choose a scenario and known records.** Simulate an accidental deletion at a specified time. Use timestamped test records or known fixtures around the recovery point so you can check which writes made it back. Decide which data checks and user actions must pass before starting.
+2. **Prepare a safe restore target.** Use a separate environment with access limited to the drill team and block production integrations before booting the app. Use synthetic data for the initial rehearsal and measure realistic restore performance only with an appropriately sized and approved dataset.
+3. **Follow the recovery runbook.** Ask an on-call engineer to locate the copy, obtain access, restore data and configuration, and start a compatible release. Include any provisioning that would happen during the incident in the measured time. Record any manual step or permission the runbook missed.
+4. **Validate data and the workflow.** Compare selected records and file checks against known data at the recovery point. Use the restored app to run the agreed user actions, test tenant access, and observe any required jobs against test endpoints. Google Cloud recommends exercising the application and its critical infrastructure with the restored data. [Google Cloud guidance on recovery tests](https://docs.cloud.google.com/architecture/framework/reliability/perform-testing-for-recovery-from-data-loss)
+5. **Record results and clean up.** Log timings, the verified recovery point, any failed checks, and the scenario and data volume tested. Assign each failure an owner and a retest date. Remove temporary data and infrastructure according to the team's approved procedure.
+
+## Read the results before changing the plan
+
+Suppose a document SaaS has a proposed two-hour RTO and a 15-minute RPO. In a hypothetical drill, the incident starts at 10:00, the restored database is available at 10:35, and the full workflow passes at 11:20. The observed recovery time is **80 minutes**. If the latest verified consistent recovery point for the database and files is 09:40, the observed data-loss window is **20 minutes**. The drill meets the time target and misses the data-loss target. These numbers illustrate how to score a drill and do not represent production measurements or recommended targets.
+
+Trace the failure to the affected dependency before changing backup frequency. If the database can recover to 09:55 but its referenced files can only be recovered consistently through 09:40, test file versioning or a coordinated recovery point next. If file retrieval takes most of the recovery time, measure it with representative volume and storage settings. A small synthetic drill provides evidence about the runbook and basic checks. It leaves production restore speed and larger failure scenarios open.
+
+When scoping [Cloud and DevOps work](/cloud-devops), include time for environment setup, workflow verification, and a retest. Ask for a drill record with the scenario, measured time, verified recovery point, and remaining gaps. That gives product and engineering a basis for deciding what to fund next.
+
+## Frequently asked questions
+
+### What is a SaaS backup restore test?
+
+It is a rehearsal in which you restore data into an isolated environment, verify its integrity, and test the customer workflows that depend on it. Measure recovery time and the observed data-loss window against your targets.
+
+### What is the difference between RTO and RPO?
+
+The recovery time objective is the maximum downtime your team plans to tolerate. The recovery point objective is the maximum acceptable window of data loss, measured backward from the incident.
+
+### What should you restore besides the database?
+
+Inventory what the critical workflow requires, including uploaded files, application configuration, a compatible release, and recovery access to keys and credentials. Rebuild derived data from its source when the rebuild fits your recovery target.
+
+### How often should SaaS teams test backup restoration?
+
+Schedule recurring drills based on the impact of data loss and the pace of system changes. Retest after changes to storage, access, backup configuration, or critical workflows, and repeat any drill that misses its targets after fixing the cause.
+
+### Can a restore drill prove that disaster recovery will work?
+
+A drill provides evidence for the scenario, data volume, and dependencies it exercised. A production-sized restore, loss of cloud access, regional outage, or traffic cutover may require separate tests.

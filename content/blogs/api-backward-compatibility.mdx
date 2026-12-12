@@ -1,0 +1,87 @@
+---
+id: "api-backward-compatibility"
+slug: "api-backward-compatibility"
+title: "API Backward Compatibility: How to Change an API Without Breaking Clients"
+excerpt: "Decide which API changes need a new version, test existing integrations, and plan when to retire the old contract."
+author: "Bridge Homies Team"
+authorRole: "API Integration"
+date: "2026-12-12"
+readTime: "6 min read"
+category: "SaaS Platforms"
+tags: ["API Backward Compatibility", "API Versioning", "API Integration", "Contract Testing"]
+coverImage: "/uploads/blog/api-backward-compatibility-railway-viaduct.png"
+views: 0
+published: false
+seoTitle: "API Backward Compatibility: Change APIs Safely"
+seoDescription: "Learn which API changes break clients, how to test existing integrations, and when to launch a new version and retire the old one."
+schemaType: "TechArticle"
+faq:
+  - question: "What is API backward compatibility?"
+    answer: "An API is backward compatible when existing clients can keep sending the requests they already send and get responses and behavior they can still use."
+  - question: "Can adding a response field break an API client?"
+    answer: "Yes. A client that rejects unknown fields can fail on an added field. Test released clients and representative partner integrations before treating the change as safe."
+  - question: "When should you create a new API version?"
+    answer: "Use a new version when a necessary change would break the existing contract and you cannot preserve that contract with an additive or opt-in change."
+  - question: "What should an API compatibility test cover?"
+    answer: "Check existing requests against the proposed API, parse the responses with released clients, and exercise behavior such as defaults, pagination, error handling, and writes."
+  - question: "How do you know when an old API version can be retired?"
+    answer: "Check support commitments, confirm critical consumers have migrated, and look for residual calls across a full business cycle. If telemetry misses a consumer or its schedule, confirm directly with its owner."
+---
+
+# API Backward Compatibility: How to Change an API Without Breaking Clients
+
+API backward compatibility lets customers keep using an existing integration when you deploy a change. Their current requests still work, their software can still read the responses, and the operation still does what they depend on. A response can keep the same shape and still break a reporting job if a list now returns only the first page. [Google's API compatibility guidance](https://google.aip.dev/180)
+
+If your 2027 roadmap includes a partner API redesign or a back-office migration, find out who relies on the current behavior before choosing a release date. Budget time to test older clients, help partners move, and operate both versions if the change requires it.
+
+## Decide what existing clients can safely absorb
+
+Review both sides of the contract. For requests, check what clients send and what happens when they omit a field. For responses, check types, formats, possible values, and what clients do with them. Then review behavior that can change even when the schema stays the same. The following are examples to check in your own system. [Google's API compatibility guidance](https://google.aip.dev/180)
+
+| Proposed change | What to check before shipping |
+| --- | --- |
+| Add an optional request field | Omitted fields must keep the same meaning. If existing exports include every visible record, a new default filter can silently remove records from an old integration. |
+| Add a response field or enum value | Test clients that reject unknown fields or treat enum values as a fixed list. A new order status can cause a fulfillment job to skip the order or stop processing. |
+| Rename a field or change its type | Keep the existing representation available. A client reading a numeric field can fail if that same field starts returning an object. |
+| Change pagination, ordering, or validation | Check complete workflows. A nightly import can miss rows when the server begins limiting page size, even though every returned row still parses. |
+
+For a hypothetical orders API, suppose a redesign replaces numeric `total_cents` with a `total` object holding an amount and currency. If requests and business meaning can stay the same, add `total` while preserving `total_cents` and verify that released clients tolerate the extra field. If the new API must accept currencies the old contract cannot represent accurately, make the new behavior opt-in and keep the old version's supported behavior available during the transition.
+
+## Test the contract with existing clients
+
+Start with a list of endpoints, consumers, owners, and business workflows. Include released SDKs, partner applications, and batch jobs. For [API integrations](/api-system-integration) spanning CRM, ERP, or payment systems, identify where a response is translated into a downstream action. A successful HTTP response tells you little about whether the downstream system posted the right order total.
+
+1. **Compare the old and proposed schemas.** Flag changes to types, required fields, and enum values in review. Check defaults and behavior separately.
+2. **Run representative requests in a test environment.** Use synthetic or approved redacted examples. Include missing optional fields, empty results, errors, and the transition between pages.
+3. **Exercise released clients.** Run a supported older client against the proposed API and verify what it reads or writes. For the orders API, check that it imports every expected order and records the expected totals. Ask critical partners to run their own acceptance checks when you cannot reproduce their setup.
+4. **Document coverage and gaps.** Record which versions and workflows passed, who owns each gap, and what evidence is needed before rollout. Use integration-level signals during a staged release, such as a drop in completed imports alongside API errors. See the [guide to canary releases for SaaS](/blog/canary-releases-for-saas) for selecting cohorts and defining when to pause.
+
+## Migrate consumers before retiring a version
+
+Where the existing contract cannot be preserved, release the revised version alongside the current one. Keep a stable version selection method and test both versions against shared storage. Confirm that clients on the old version can still read and update the records they are allowed to use after clients on the new version start writing. GitHub's REST API is one public example of keeping versions available during a transition and asking integrators to test when upgrading. [GitHub REST API versioning documentation](https://docs.github.com/en/rest/about-the-rest-api/api-versions)
+
+Give consumers a migration guide with affected endpoints, before-and-after examples, the replacement behavior, a test environment, and a contact for blockers. Announce the planned retirement date early enough for the consumers you support to schedule the work. HTTP APIs can also signal deprecation at runtime using the `Deprecation` header and indicate expected future unavailability using `Sunset`. Tell each known consumer directly so teams can schedule the work even if their clients ignore response headers. [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html), [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594.html)
+
+Before retiring the old version, review traffic by consumer and version over a period that covers the slowest known job, including month-end or seasonal processes where applicable. Check traffic whose owner or selected version is unknown. Ask owners of critical workflows to confirm that the new version processes their real workload. Agree on who can delay retirement and which support commitments, remaining calls, or unverified migrations should trigger that decision.
+
+## Frequently asked questions
+
+### What is API backward compatibility?
+
+An API is backward compatible when existing clients can keep sending the requests they already send and get responses and behavior they can still use.
+
+### Can adding a response field break an API client?
+
+Yes. A client that rejects unknown fields can fail on an added field. Test released clients and representative partner integrations before treating the change as safe.
+
+### When should you create a new API version?
+
+Use a new version when a necessary change would break the existing contract and you cannot preserve that contract with an additive or opt-in change.
+
+### What should an API compatibility test cover?
+
+Check existing requests against the proposed API, parse the responses with released clients, and exercise behavior such as defaults, pagination, error handling, and writes.
+
+### How do you know when an old API version can be retired?
+
+Check support commitments, confirm critical consumers have migrated, and look for residual calls across a full business cycle. If telemetry misses a consumer or its schedule, confirm directly with its owner.
