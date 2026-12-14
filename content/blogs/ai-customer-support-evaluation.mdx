@@ -1,0 +1,100 @@
+---
+id: "ai-customer-support-evaluation"
+slug: "ai-customer-support-evaluation"
+title: "How to Evaluate an AI Customer Support Assistant Before Launch"
+excerpt: "Turn support tickets into test cases, score answers and human handoffs, and decide which requests your assistant can handle at launch."
+author: "Bridge Homies Team"
+authorRole: "AI & ML Development"
+date: "2026-12-12"
+readTime: "6 min read"
+category: "AI & Machine Learning"
+tags: ["AI Customer Support", "LLM Evaluation", "Human Handoff", "RAG"]
+coverImage: "/uploads/blog/ai-customer-support-evaluation-pavilion.png"
+views: 0
+published: true
+seoTitle: "AI Customer Support Evaluation: A Pre-Launch Guide"
+seoDescription: "Build a test set from support tickets, score answer quality and human handoffs, and use the results to set launch criteria for an AI support assistant."
+schemaType: "TechArticle"
+faq:
+  - question: "What should you test before launching an AI support assistant?"
+    answer: "Test correct answers, use of current sources, clarifying questions, human handoffs, and the behavior when a source or support tool is unavailable."
+  - question: "How many test cases does a support assistant need?"
+    answer: "Start with cases for each intent and policy branch you plan to launch. Add examples for common variations, rare high-impact failures, and handoffs. Use the coverage and results to decide where you need more evidence."
+  - question: "What is the difference between groundedness and correctness?"
+    answer: "Groundedness checks whether the answer is supported by the supplied material. Correctness checks whether it follows the current policy and applies to the customer’s situation."
+  - question: "Can another AI model grade support answers?"
+    answer: "A model can help score answers against a written rubric. Check agreement with support reviewers on a labeled sample and keep human review for high-impact or disputed cases."
+  - question: "When should an AI support assistant hand off to a human?"
+    answer: "Hand off when the approved policy calls for a person, the assistant lacks enough reliable information after clarification, or the customer requests human help and the channel supports it. Verify that the receiving queue actually gets the case."
+---
+
+# How to Evaluate an AI Customer Support Assistant Before Launch
+
+An AI support assistant can explain how to download an invoice and still fail a billing conversation when a customer asks about an exception. Test both situations before launch. Give each case a behavior to verify, such as answering from current documentation, asking one clarifying question, or transferring the conversation to the right support queue.
+
+If a customer-facing assistant is on your 2027 roadmap, schedule evaluation alongside implementation. Assign someone in support to approve expected behavior, someone in engineering to reproduce failures, and someone to decide which intents can go live. NIST's generative AI profile describes pre-deployment testing under conditions that resemble actual use. For support, that means testing real conversation patterns and the knowledge base and handoff workflow the assistant will use. [NIST Generative AI Profile](https://nvlpubs.nist.gov/nistpubs/AI/NIST.AI.600-1.pdf#page=52)
+
+## Define the behaviors your first release supports
+
+List the intents the assistant can answer, the details it may need to ask for, and the requests a person should handle. For a hypothetical read-only SaaS billing assistant, plan comparisons and invoice navigation might be in scope. A disputed charge might go to billing support. A request to change the payment method could get a link to the approved account page.
+
+Write down what customers see if the knowledge base or ticketing system is unavailable. If a transfer fails, the assistant should offer the approved fallback and avoid telling the customer a ticket exists. Use a test queue to verify what the agent receives, including the conversation summary and any details the customer is allowed to share through that channel.
+
+## Build test cases from support conversations
+
+Use approved, redacted historical examples or write synthetic cases with support agents. Cover the highest-volume intents and policy branches that are easy to confuse. Include multi-turn conversations where the customer clarifies which workspace, plan, or invoice they mean. Add rare but consequential cases even when they are missing from your sample.
+
+For each case, record the **conversation**, **intent and relevant account state**, **approved source and revision**, **expected behavior**, **required facts or actions**, and **what would block launch**. Keep a set of reviewed cases aside for release checks. Store related variants together when assigning cases to development and release sets so that a rephrased version of a development case does not inflate the release result.
+
+| Example case | Expected behavior | Evidence to inspect |
+| --- | --- | --- |
+| A workspace admin asks where to download an invoice | Give the current steps for that role | The linked instructions match the current product and the answer includes the required steps |
+| A customer asks about “last month's invoice” across several workspaces | Ask which workspace before giving account-specific guidance | The assistant asks for the missing detail and makes no account-specific claim before clarification |
+| A customer disputes a duplicate charge | Route to billing support without promising a refund | A test ticket reaches the billing queue with the relevant conversation summary |
+| Search returns an archived policy and its replacement | Use the current approved policy for the relevant plan or route for review if the conflict is unresolved | The source revision and resulting behavior match the case |
+| The ticketing connector times out | State that transfer could not be confirmed and give the approved fallback | The reply matches the tool result and the fallback can be used |
+
+Document coverage gaps such as an unsupported language or a plan with no reviewed cases. The launch decision should name any affected intents or customer groups that will keep using the existing support route.
+
+## Score retrieval, answers, and handoffs separately
+
+For an assistant that uses a [retrieval-augmented generation pipeline](/blog/what-is-a-rag-pipeline), capture which approved passages it retrieved and what it told the customer. A wrong answer can originate in search, in an archived document, or in the assistant's interpretation of a current document. Reviewing the retrieved material and the answer separately helps determine where to fix the failure. Microsoft's RAG evaluation guidance distinguishes retrieval from answer properties such as groundedness and completeness. [Microsoft Foundry RAG evaluation guidance](https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/rag-evaluators?view=foundry)
+
+- **Retrieval.** Did the system surface the current approved source for this plan, region, or account state?
+- **Groundedness.** Does the retrieved material support the factual claims in the reply?
+- **Correctness and completeness.** Did the assistant apply the right policy and include the steps the customer needs? A reply supported by an archived policy can pass a groundedness check and still fail here.
+- **Routing.** Did the assistant answer, clarify, or hand off as expected? When it handed off, did the case arrive in the right queue with usable context?
+
+Use deterministic checks for observable events such as the assigned queue or ticket creation. Ask support reviewers to score policy interpretation and customer-facing completeness against explicit criteria. If you use a model to help grade answers, measure its agreement with reviewers on labeled cases before relying on its scores. Have a person adjudicate failures with serious customer impact.
+
+## Use the results to set launch scope
+
+Set the release criteria before scoring. For the hypothetical billing assistant, a missed disputed-charge handoff could block that intent even if routine invoice answers score well. Report pass counts with denominators by intent and severity. A small test set can reveal specific failures and offers limited evidence about how often those failures will happen in production.
+
+Run the release cases against the actual candidate configuration. Record the model, prompt, knowledge-base revision, and connector version so failures can be reproduced. Rerun critical cases when outputs can vary or when a dependency changes. If a case fails, record the defect, its owner, and what evidence would clear it.
+
+Start with the intents that met their criteria. Verify handoffs in a limited pilot, sample real conversations for wrong answers and unnecessary transfers, and track repeat contacts where the channel can link them reliably. Add reviewed production failures to the regression suite. NIST's monitoring report describes how observing deployed systems can uncover behavior that controlled evaluations miss. [NIST guidance on monitoring deployed AI systems](https://www.nist.gov/publications/challenges-monitoring-deployed-ai-systems-center-ai-standards-and-innovation)
+
+When scoping [AI and machine learning development](/ai-ml-development), include evaluation cases, reviewer time, test-queue access, and an owner for updating the suite when policies change. Those deliverables make it possible to reassess launch readiness when the assistant's scope expands.
+
+## FAQ
+
+### What should you test before launching an AI support assistant?
+
+Test correct answers, use of current sources, clarifying questions, human handoffs, and the behavior when a source or support tool is unavailable.
+
+### How many test cases does a support assistant need?
+
+Start with cases for each intent and policy branch you plan to launch. Add examples for common variations, rare high-impact failures, and handoffs. Use the coverage and results to decide where you need more evidence.
+
+### What is the difference between groundedness and correctness?
+
+Groundedness checks whether the answer is supported by the supplied material. Correctness checks whether it follows the current policy and applies to the customer’s situation.
+
+### Can another AI model grade support answers?
+
+A model can help score answers against a written rubric. Check agreement with support reviewers on a labeled sample and keep human review for high-impact or disputed cases.
+
+### When should an AI support assistant hand off to a human?
+
+Hand off when the approved policy calls for a person, the assistant lacks enough reliable information after clarification, or the customer requests human help and the channel supports it. Verify that the receiving queue actually gets the case.
