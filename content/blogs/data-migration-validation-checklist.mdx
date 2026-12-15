@@ -1,0 +1,93 @@
+---
+id: "data-migration-validation-checklist"
+slug: "data-migration-validation-checklist"
+title: "Data Migration Validation Checklist Before Cutover"
+excerpt: "Compare source and target records, verify business workflows, and decide whether to switch production traffic to a migrated database."
+author: "Bridge Homies Team"
+authorRole: "Software Development"
+date: "2026-12-15"
+readTime: "6 min read"
+category: "Software Development"
+tags: ["Data Migration", "Data Validation", "Database Migration", "Cutover"]
+coverImage: "/uploads/blog/data-migration-validation-museum-transfer.png"
+views: 0
+published: false
+seoTitle: "Data Migration Validation Checklist Before Cutover"
+seoDescription: "Validate a data migration before cutover with source-to-target reconciliation, business workflow checks, and clear go or no-go criteria."
+schemaType: "TechArticle"
+faq:
+  - question: "What should a data migration validation checklist include?"
+    answer: "Include the source checkpoint, transformation rules, record and relationship checks, business totals, workflow tests, and the criteria for proceeding or recovering."
+  - question: "Are matching row counts enough to validate a migration?"
+    answer: "Matching counts show that the datasets have the same number of rows. Compare keys and important fields as well, since an extra row can offset a missing one and incorrect values can leave the count unchanged."
+  - question: "How do you validate a migration when the schema changes?"
+    answer: "Apply the agreed mapping rules to calculate the expected target values. Compare those values with the actual target data and verify the business totals and workflows that depend on them."
+  - question: "When should you run data migration validation?"
+    answer: "Run it during a rehearsal, repeat cutover-critical checks against the final source checkpoint, and verify key workflows and writes after production traffic switches."
+  - question: "Can you roll back after the new database accepts writes?"
+    answer: "A rollback depends on whether target-side changes can be safely reconciled with the original system. Test the recovery procedure in advance and account for updates, deletes, and external effects."
+---
+
+# Data Migration Validation Checklist Before Cutover
+
+A database migration is ready for cutover when the target contains the expected records at a known source checkpoint, the business can complete critical workflows, and the team knows how to recover if the switch fails. Start the validation checklist before the first copy so you have time to resolve differences in meaning, such as how the new system represents a partially fulfilled order.
+
+For a database replacement on your 2027 roadmap, budget time for a production-sized rehearsal and a shorter set of final checks. Use the rehearsal to measure how long both take under representative load. Your data volume, database workload, and tolerance for downtime determine what fits in the cutover window. [Legacy system modernization](/blog/legacy-system-modernization)
+
+## Define what the target should contain
+
+List the records in scope and name the source of truth for each group. Record how you will match source and target records, including any old-to-new ID mapping. Write down which fields are copied, transformed, or deliberately excluded. Where a transformation changes the meaning or shape of the data, ask the business owner to approve the expected results for representative records before the rehearsal.
+
+Specify a source checkpoint for each comparison. That might be a consistent snapshot for an offline copy or a replication position for a migration that follows ongoing changes. Validate the target against the corresponding source state. A source count taken at noon and a target count taken later can include different transactions, even when the copy is working correctly.
+
+## Reconcile records, relationships, and business totals
+
+Run inexpensive checks first to narrow the investigation. A keyed comparison then reveals records that are missing, extra, or different. AWS Database Migration Service documents this kind of row comparison for supported databases and notes that the validation queries consume additional resources. Measure that load when rehearsing your own checks. [AWS DMS data validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating.html)
+
+| Check | What to compare | What it can reveal |
+| --- | --- | --- |
+| Scope and counts | Expected and actual counts by entity, customer, or date range | Missing batches and unexpected imports |
+| Record identity | Expected and actual keys in both directions, plus duplicate keys | Missing or extra records hidden by equal counts |
+| Field values | Expected target values for critical fields, including nulls, timestamps, statuses, and amounts | Mapping, rounding, or default-value errors |
+| Relationships | Orders and their line items, accounts and their memberships, or records and their attachments | Orphans, incorrect associations, and broken references |
+| Business totals | Open orders, outstanding balances, or other agreed measures by the same customer, currency, and period | Differences that affect operations even when row counts agree |
+
+For unchanged fields, a checksum over consistently ordered and normalized values can help locate partitions that need a closer look. For transformed fields, derive the expected target value using the approved mapping. Include independently calculated examples in your review so a mistake shared by the migration and validation code can still be caught. Record which checks ran across all in-scope data and which used samples. An untested partition or field remains an evidence gap.
+
+## Work a mismatch through to a business decision
+
+Suppose a wholesale platform migrates 12,000 open orders. This example is hypothetical. Both systems show 12,000 orders, but the target shows 18 more orders ready to ship. A keyed comparison finds 18 partially fulfilled orders mapped to ready because the import used the order’s approval status and ignored its line-level shipment history.
+
+An operations owner confirms the expected state for representative orders. Engineering corrects the rule, reruns validation across all affected orders, and compares remaining quantities by order line. The team also opens the dispatch queue in the target with a dispatcher’s account to check that the affected orders appear in the right queue and that previously shipped items cannot be dispatched again. The difference blocks cutover until those checks pass.
+
+## Set go or no-go criteria before migration day
+
+Give every critical check an owner, a pass condition, and a time limit. Agree on which differences block the switch and who can accept a documented exception. For example, a missing attachment from an approved historical archive might be acceptable if staff can still retrieve it. A missing attachment required for an open order could block the switch. Record the affected scope, customer impact, workaround, and follow-up owner for any exception.
+
+1. **Rehearse with representative data.** Time the copy, validation, and recovery steps. For continuous replication, include inserts, updates, and deletes while the initial load is running. Exercise the app, workers, and integrations against the target with production side effects isolated. [API and system integration](/api-system-integration)
+2. **Confirm the final source checkpoint.** If the migration requires a write pause, account for background jobs and inbound integrations as well as the application. Drain or hold in-flight work, confirm the required changes have reached the target, and rerun the cutover-critical checks. Google Cloud documents a write pause and replication catch-up before promotion for its continuous PostgreSQL migration flow. [Google Cloud migration flow](https://docs.cloud.google.com/database-migration/docs/postgres/migration-types)
+3. **Make the switch and verify real workflows.** Confirm that each critical component points to the target. Use controlled records to verify key reads, writes, and downstream processing, and monitor for late writes to the source. Microsoft’s migration execution guidance treats data integrity and critical business workflows as separate acceptance checks. [Microsoft Cloud Adoption Framework migration execution](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/execution-cutover)
+
+Decide how recovery changes once the target accepts production writes. Before that point, resuming source operations may be possible if you have also accounted for held jobs and external effects. After the switch, updates and deletes may exist only on the target. Rehearse how to recover those changes before reopening the source, or define a fix-forward procedure if a safe return is unavailable. [Microsoft Cloud Adoption Framework migration preparation](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/migration/preparation-compatibility)
+
+## Frequently Asked Questions
+
+### What should a data migration validation checklist include?
+
+Include the source checkpoint, transformation rules, record and relationship checks, business totals, workflow tests, and the criteria for proceeding or recovering.
+
+### Are matching row counts enough to validate a migration?
+
+Matching counts show that the datasets have the same number of rows. Compare keys and important fields as well, since an extra row can offset a missing one and incorrect values can leave the count unchanged.
+
+### How do you validate a migration when the schema changes?
+
+Apply the agreed mapping rules to calculate the expected target values. Compare those values with the actual target data and verify the business totals and workflows that depend on them.
+
+### When should you run data migration validation?
+
+Run it during a rehearsal, repeat cutover-critical checks against the final source checkpoint, and verify key workflows and writes after production traffic switches.
+
+### Can you roll back after the new database accepts writes?
+
+A rollback depends on whether target-side changes can be safely reconciled with the original system. Test the recovery procedure in advance and account for updates, deletes, and external effects.
