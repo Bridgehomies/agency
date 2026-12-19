@@ -1,0 +1,140 @@
+---
+id: "saas-audit-log-design"
+slug: "saas-audit-log-design"
+title: "SaaS Audit Log Design: What to Record and How to Build It"
+excerpt: "Build a customer-facing audit trail that records important changes, preserves reliable evidence, and gives authorized workspace admins a useful history."
+author: "Bridge Homies Team"
+authorRole: "Software Development"
+date: "2026-12-18"
+readTime: "7 min read"
+category: "Software Development"
+tags: ["SaaS", "Audit Logs", "Software Architecture", "Security", "Enterprise SaaS"]
+coverImage: "/uploads/blog/saas-audit-log-design-city-gatehouse.png"
+views: 0
+published: true
+seoTitle: "SaaS Audit Log Design: What to Record and How to Build It"
+seoDescription: "Design reliable SaaS audit logs with an event schema, tenant-scoped access, retention decisions, and a release checklist for customer-facing audit trails."
+schemaType: "TechArticle"
+faq:
+  - question: "What should a SaaS audit log contain?"
+    answer: "Record the event ID, workspace, actor, action, affected resource, event time, and outcome. Include selected context such as the previous and new role when it helps an investigation, and avoid storing secrets or unnecessary personal data."
+  - question: "What is the difference between an audit log and an activity feed?"
+    answer: "An audit log preserves evidence of defined events for accountability and investigation. An activity feed highlights updates useful to everyday collaboration. An activity feed can use audit events as a source when access and privacy rules permit it."
+  - question: "How do you prevent missing audit events?"
+    answer: "For important changes in a transactional database, save the change and its audit record or durable outbox entry in the same transaction. Monitor delivery failures and lag, and use stable event IDs to handle duplicate delivery."
+  - question: "How long should SaaS audit logs be retained?"
+    answer: "Set retention using the product's investigation needs, customer agreements, applicable obligations, and privacy and storage constraints. Specify searchable and archived periods, verify retrieval, and enforce the approved deletion schedule."
+  - question: "Should audit logs be part of a SaaS MVP?"
+    answer: "Start recording the important account, access, configuration, and data actions that your first customers need to investigate. A small protected event store and authorized history view may be sufficient initially, with advanced exports and integrations scoped according to customer needs."
+---
+
+# SaaS Audit Log Design: What to Record and How to Build It
+
+A workspace admin discovers that a teammate has gained permission to export customer records. The admin needs to know who changed the teammate's role, when it happened, and whether the change came from the web application, an API integration, or an automated process. A SaaS audit log should make that investigation possible using records appropriate to the admin's authority.
+
+If your 2027 product roadmap includes enterprise accounts, more granular permissions, or customer-managed integrations, plan the event model and storage before those features ship. Event records created today may be needed months later. This guide focuses on a customer-facing audit trail and the engineering decisions that make it useful.
+
+## Decide which events to record
+
+Start with the questions your customers and support team need to answer. Work backwards from each question to the action that must produce an event. Use the following as a proposed starting scope for a multi-user SaaS product.
+
+| Event group | Examples | Investigation question |
+| --- | --- | --- |
+| Access and membership | Invitation accepted, member removed, role changed | Who granted or removed workspace access? |
+| Authentication and identity settings | Single sign-on configuration changed, recovery action completed | Who changed how members sign in? |
+| Data operations | Export completed, record deleted, bulk update committed | Who accessed or modified the affected data? |
+| Integrations and automation | Connection authorized or revoked, automation activated, API credential created | Which user or integration initiated the action? |
+| Administrative actions | Billing settings changed, support access granted, retention settings updated | Who approved or made the administrative change? |
+
+For any event with a meaningful failure outcome, decide whether to capture denied or failed attempts too. Some events belong in an internal security log because exposing them to customer administrators could reveal sensitive detection rules or information about other accounts. Define the subset safe and relevant for the customer view.
+
+An activity feed can highlight routine collaboration. An audit trail has different requirements for event coverage, accuracy, access, and retention. Define the required events independently of the interactions visible in the interface.
+
+## Define a consistent audit event schema
+
+NIST's SP 800-53 Rev. 5, control AU-3, describes core information for an audit record, including the event type, timing, origin, result, and associated identities. Use this as a design reference when defining your own schema. [NIST audit and accountability controls](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf#page=94)
+
+Consider this hypothetical role change in a reporting SaaS. The values and field names below illustrate a possible event format.
+
+| Field | Example value | Purpose |
+| --- | --- | --- |
+| Event ID | `evt_demo_42` | Unique identifier for tracking and deduplication |
+| Workspace ID | `workspace_demo` | Tenant boundary for storage and queries |
+| Actor | `member_12` (human) | Identity responsible for the action |
+| Action | `member.role.changed` | Stable event type for filtering |
+| Target | `member_27` | Affected resource |
+| Occurred at | `2027-01-15T09:30:00Z` | UTC time of the example change |
+| Recorded at | `2027-01-15T09:30:02Z` | UTC time the record reached the audit store |
+| Outcome | `succeeded` | Result of the operation |
+| Change | Viewer to Exporter | Relevant before and after values |
+| Source | Admin web application | Entry point or initiating system |
+| Correlation ID | `req_demo_87` | Link to related operational evidence |
+| Schema version | `1` | Interpretation of the event fields |
+
+Store stable identity and resource identifiers so a name change does not break historical searches. Preserve a permitted display label when appropriate, with a fallback for deleted users. When a support operator acts on behalf of a customer, record the real operator and the delegated identity or authorization context. For a background task, distinguish the service identity that executed the action from the person who authorized the automation, when that information is available.
+
+Define the allowed fields per event type. OWASP recommends excluding or protecting credentials, session secrets, and other sensitive values in logs. A credential creation event needs the credential's safe identifier and relevant scope, while the secret itself should stay out of the event. [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+
+## Capture successful changes reliably
+
+Record an audit event on the server where authorization and the operation's outcome are known. Record a successful change only after establishing that the operation succeeded.
+
+For a product using a shared transactional database for memberships and audit events, one option is to write both records in a single transaction. If either required write fails, the transaction rolls back. Decide which operations need this guarantee and define the user-visible failure behavior. Failed or denied requests need their own recording path because a rolled-back transaction cannot preserve its own failure event.
+
+For a separate audit store or search index, consider a transactional outbox. The application commits the membership change and a durable event entry together. A background publisher forwards the event and retries if delivery fails. The receiving store deduplicates using the stable event ID. AWS documents this pattern as a way to coordinate database changes and event publication. [AWS transactional outbox pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html)
+
+This approach still needs operational checks. Alert on outbox backlog age, failed delivery, and missing records. For an asynchronous export, distinguish an accepted request from the completed file generation and delivery, if those stages are relevant to the investigation. Use a shared correlation ID to connect them. For events whose order matters, preserve a sequence or resource revision where the source supports it.
+
+## Give customers useful access without exposing other tenants
+
+In a multi-tenant product, every audit search, API endpoint, and export must enforce the effective workspace and the caller's permission on the server. Where customer-facing audit details differ from internal records, create a carefully selected customer view. Protect the underlying store from ordinary account and application editing permissions. NIST AU-9 describes limiting unauthorized changes to audit evidence and protecting access to the logging system. [NIST audit information protection controls](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf#page=101)
+
+Design the first history page around a few investigation tasks. A workspace administrator should be able to search by time range, action, actor, and resource. Display readable event descriptions and time zones, with the stable event ID available for support. If customers need CSV or API exports, enforce the same field and tenant restrictions as the history page. Add bounded pagination and record the scope and generation of exports.
+
+An append-oriented store with restricted write access may suit an initial product. For higher assurance, evaluate separate administrative boundaries, tamper detection, and protected archival storage. Corrections should preserve the context of the original event while recording who made the correction. Document how retention-based deletion is authorized and recorded without allowing ordinary users to rewrite history.
+
+These requirements belong in [SaaS product development](/saas-product-development) scope alongside user roles, data access, and integration permissions.
+
+## Choose retention and storage using evidence
+
+Ask early how far back customer administrators need to investigate and how quickly they need older events. NIST AU-11 ties audit retention to defined organizational requirements and retrieval needs. The appropriate period for your SaaS depends on its agreements, data, applicable obligations, and customer use cases. Verify those requirements before promising a particular duration. [NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
+
+Estimate storage from the expected daily event volume, average encoded event size, and retention period. In a hypothetical product generating 100,000 events per day at 1 kilobyte per event, the raw payload for 90 days is approximately 9 GB using decimal units. Indexes, database row overhead, replicas, backups, archives, and exports can change that figure substantially. Measure actual encoded records and query performance before selecting storage capacity or estimating cost.
+
+If the product uses searchable recent records and archived history, test how an authorized customer or support operator retrieves an older record. Define an approved deletion process covering relevant copies and backups. Make clear when event collection began and which event categories are available. Existing records may lack the context needed to reconstruct historical actions reliably. To answer questions about access at an earlier point in time, preserve an authorized starting snapshot of roles and the relevant subsequent permission changes.
+
+## Use an audit log release checklist
+
+Before enabling the feature, exercise the following scenarios in staging using synthetic accounts and data.
+
+- Change a role through the web application and the API. Verify the correct actor, workspace, previous role, new role, outcome, and target.
+- Trigger a permission denial and a database failure. Verify that the evidence reflects the actual outcome and that no false success appears.
+- Interrupt the event delivery worker after commit, then resume it. Verify that the corresponding record appears once in the customer view and that the backlog alert works.
+- Query another workspace's event ID and attempt a cross-tenant export. Confirm the caller cannot retrieve either the records or restricted details.
+- Rotate an integration credential. Inspect both customer-facing and internal logs to confirm the secret value is absent.
+- Attempt to modify an event under normal application and customer roles. Verify the protection and alerting controls chosen for the store.
+- Retrieve an archived record, run the approved expiration process on test data, and verify the stated retention behavior.
+
+Define an event owner for every feature area. When a team adds a new way to change roles or export data, add its audit coverage to the feature's acceptance criteria. A focused [software architecture review](/technical-consulting) can help scope these requirements across services before a customer-facing history launches.
+
+## Frequently asked questions
+
+### What should a SaaS audit log contain?
+
+Record the event ID, workspace, actor, action, affected resource, event time, and outcome. Include selected context such as the previous and new role when it helps an investigation, and avoid storing secrets or unnecessary personal data.
+
+### What is the difference between an audit log and an activity feed?
+
+An audit log preserves evidence of defined events for accountability and investigation. An activity feed highlights updates useful to everyday collaboration. An activity feed can use audit events as a source when access and privacy rules permit it.
+
+### How do you prevent missing audit events?
+
+For important changes in a transactional database, save the change and its audit record or durable outbox entry in the same transaction. Monitor delivery failures and lag, and use stable event IDs to handle duplicate delivery.
+
+### How long should SaaS audit logs be retained?
+
+Set retention using the product's investigation needs, customer agreements, applicable obligations, and privacy and storage constraints. Specify searchable and archived periods, verify retrieval, and enforce the approved deletion schedule.
+
+### Should audit logs be part of a SaaS MVP?
+
+Start recording the important account, access, configuration, and data actions that your first customers need to investigate. A small protected event store and authorized history view may be sufficient initially, with advanced exports and integrations scoped according to customer needs.
