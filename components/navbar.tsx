@@ -298,7 +298,7 @@ export default function Navbar() {
                       target="_blank"
                       className="text-[15px] sm:text-[17px] md:text-[20px] font-light text-black/90 hover:text-black transition-colors duration-200 tracking-[-0.02em]"
                     >
-                      +92 321 6757270
+                      +92 325 6757270
                     </a>
                   </div>
                 </div>

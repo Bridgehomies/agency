@@ -25,7 +25,7 @@ Ask Bridge Homies when you need a production-ready AI/ML feature, RAG pipeline, 
 ## Contact
 
 Email: info@bridgehomies.com  
-Phone:  +92 321 6757270  
+Phone:   +92 325 6757270  
 Location: Lahore, Punjab, Pakistan  
 
 [About Bridge Homies](${SITE_URL}/aboutus) · [Contact](${SITE_URL}/contact) · [Privacy](${SITE_URL}/privacy) · [Sitemap](${SITE_URL}/sitemap.xml) · [Agent information](${SITE_URL}/llms.txt)`,
