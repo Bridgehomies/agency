@@ -10,7 +10,7 @@ const ContactInfo = () => (
             </div>
             <div>
                 <div className="text-sm text-blue-200">Call us at</div>
-                <div className="font-bold">+92 342 9263395</div>
+                <div className="font-bold"> +92 321 6757270</div>
             </div>
         </div>
         <div className="flex items-center">

@@ -199,8 +199,8 @@ export default function Navbar() {
                       onClick={() =>
                         link.children
                           ? setExpanded(
-                              expanded === link.name ? null : link.name,
-                            )
+                            expanded === link.name ? null : link.name,
+                          )
                           : go(link.href)
                       }
                       className="group flex items-baseline gap-2 sm:gap-3 w-full text-left py-[10px] sm:py-[12px] md:py-[14px] hover:border-t-black/30 transition-colors duration-200"
@@ -298,7 +298,7 @@ export default function Navbar() {
                       target="_blank"
                       className="text-[15px] sm:text-[17px] md:text-[20px] font-light text-black/90 hover:text-black transition-colors duration-200 tracking-[-0.02em]"
                     >
-                      +92 342 9263395
+                      +92 321 6757270
                     </a>
                   </div>
                 </div>

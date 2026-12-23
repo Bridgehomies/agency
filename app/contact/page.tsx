@@ -79,7 +79,7 @@ export default function ContactPage() {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  +92 342 9263395
+                  +92 321 6757270
                 </a>
               </div>
             </div>

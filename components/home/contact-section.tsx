@@ -107,7 +107,7 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <h4 className="text-lg font-medium mb-1">Phone</h4>
-                  <p className="text-muted-foreground">+92 342 9263395</p>
+                  <p className="text-muted-foreground"> +92 321 6757270</p>
                 </div>
               </div>
 
