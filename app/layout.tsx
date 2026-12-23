@@ -6,15 +6,6 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/config";
 import { fontVariables } from "./fonts";
 
-// PERF FIX: removed the standalone `Bebas_Neue({...})` call that used to be
-// here. It duplicated the `bebasNeue` export already declared in
-// app/fonts.ts under the same `--font-bebas` variable name — two separate
-// next/font instances competing for one CSS variable, which meant Next was
-// generating and potentially shipping two font-loading strategies for the
-// same typeface. `fonts.ts` is now the single source of truth; every font
-// the site uses is loaded there exactly once and exposed via
-// `fontVariables` below.
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -23,7 +14,6 @@ export const metadata: Metadata = {
   },
   description:
     "Software development agency in Lahore building custom software, SaaS, web and mobile apps, and AI systems for businesses worldwide. Discuss your project.",
-  // ponytail: keywords removed — Next.js renders this as <meta name="keywords">, same stuffing issue
   authors: [{ name: "Bridge Homies", url: SITE_URL }],
   openGraph: {
     title: "Software Development Agency | Bridge Homies",
@@ -73,13 +63,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // PERF/CLS FIX: fontVariables applied here — this is what actually puts
-    // --font-bebas, --font-baskerville, --font-plex-mono, --font-plex-sans,
-    // --font-playfair, --font-dm-sans, and --font-jetbrains into scope for
-    // every page. Without this line, every var(--font-*) reference in
-    // ArticleViewClient.tsx and BlogSubmitPortal.tsx silently falls through
-    // to each rule's fallback (serif/sans-serif/monospace) — the components
-    // were fixed, but weren't switched from the visible fallback font.
     <html lang="en" className={fontVariables}>
       <body suppressHydrationWarning>
         <script
@@ -158,14 +141,15 @@ export default function RootLayout({
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Custom Software Development", url: `${SITE_URL}/software` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Web Application Development", url: `${SITE_URL}/webdev` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Mobile App Development", url: `${SITE_URL}/mobile` } },
-                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "SaaS and Product Development", url: `${SITE_URL}/software` } },
-                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Business Workflow Automation", url: `${SITE_URL}/software` } },
-                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "API and System Integrations", url: `${SITE_URL}/software` } },
-                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Cloud, DevOps, and Deployment", url: `${SITE_URL}/software` } },
+                      // CRIT-02 FIX: point each dedicated service offer to its own canonical URL
+                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "SaaS and Product Development", url: `${SITE_URL}/saas-product-development` } },
+                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Business Workflow Automation", url: `${SITE_URL}/business-automation` } },
+                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "API and System Integrations", url: `${SITE_URL}/api-system-integration` } },
+                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Cloud, DevOps, and Deployment", url: `${SITE_URL}/cloud-devops` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "UI/UX Design", url: `${SITE_URL}/ui-ux-design` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "Product Discovery and Planning", url: `${SITE_URL}/design` } },
-                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Technical Consulting", url: `${SITE_URL}/software` } },
-                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Software Support and Maintenance", url: `${SITE_URL}/software` } },
+                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Technical Consulting", url: `${SITE_URL}/technical-consulting` } },
+                      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Software Support and Maintenance", url: `${SITE_URL}/software-support-maintenance` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "MLOps Consulting Services", url: `${SITE_URL}/mlops-consulting-services` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "RAG Pipeline Development", url: `${SITE_URL}/ai-ml-development` } },
                       { "@type": "Offer", itemOffered: { "@type": "Service", name: "LLM Integration", url: `${SITE_URL}/ai-ml-development` } },

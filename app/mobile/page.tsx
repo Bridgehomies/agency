@@ -7,9 +7,10 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import WorkSection from "@/components/home/work-section";
 
-const pageTitle = "Mobile App Development in Lahore | Bridge Homies";
+// HIGH-01 FIX: remove "in Lahore" geo-lock; Writer to supply global commercial title & description
+const pageTitle = "Mobile App Development Services | Bridge Homies";
 const pageDescription =
-  "Build Android, iOS, Flutter, and React Native apps for customer, employee, delivery, booking, commerce, finance, and community workflows with a Lahore-based team.";
+  "Build Android, iOS, Flutter, and React Native apps for customer, employee, booking, delivery, and commerce workflows with Bridge Homies.";
 
 // ─── SEO Metadata ─────────────────────────────────────────────────────────────
 

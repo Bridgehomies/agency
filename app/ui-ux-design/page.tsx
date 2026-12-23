@@ -5,15 +5,18 @@ import Footer from "@/components/footer";
 import WorkSection from "@/components/home/work-section";
 import Link from "next/link";
 
+// HIGH-01 FIX: remove "in Lahore" geo-lock; Writer to supply global commercial title & description
+const pageTitle = "UI/UX Design Services for Software | Bridge Homies";
+const pageDescription =
+  "UI/UX design services for software teams: user flows, wireframes, responsive interfaces, interactive prototypes, and reusable design systems.";
+
 export const metadata: Metadata = {
-  title: { absolute: "UI/UX Design Services in Lahore | Bridge Homies" },
-  description:
-    "UI/UX design services in Lahore for software teams: user flows, wireframes, responsive interfaces, prototypes, design systems, and usability improvements.",
+  title: { absolute: pageTitle },
+  description: pageDescription,
   alternates: { canonical: "https://www.bridgehomies.com/ui-ux-design" },
   openGraph: {
-    title: "UI/UX Design Services in Lahore | Bridge Homies",
-    description:
-      "Plan user flows and software interfaces with a Lahore-based team, from wireframes and prototypes to reusable design systems.",
+    title: pageTitle,
+    description: pageDescription,
     url: "https://www.bridgehomies.com/ui-ux-design",
     siteName: "Bridge Homies",
     type: "website",
@@ -25,6 +28,12 @@ export const metadata: Metadata = {
         alt: "Bridge Homies — UI/UX Design for Software & Digital Products",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: ["/og-image.png"],
   },
 };
 

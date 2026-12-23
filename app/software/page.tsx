@@ -29,21 +29,39 @@ const schema = {
   ],
 };
 
+// HIGH-01 / OPP-11 FIX: remove "in Lahore" geo-lock; Writer to supply global commercial title & description
+// LOW-01 FIX: standardize canonical and og:url to absolute https://www.bridgehomies.com/software
+const pageTitle = "Custom Software Development Services | Bridge Homies";
+const pageDescription =
+  "Custom software development for business systems, SaaS products, web and mobile apps, workflow automation, APIs, and ongoing deployment.";
+
 export const metadata = {
-  alternates: { canonical: "/software" },
+  alternates: { canonical: "https://www.bridgehomies.com/software" },
   openGraph: {
-    title: "Custom Software Development Services in Lahore | Bridge Homies",
-    description:
-      "Custom software development services in Lahore for SaaS products, ERP and CRM systems, web and mobile apps, workflow automation, APIs, and integrations.",
-    url: "/software",
+    title: pageTitle,
+    description: pageDescription,
+    url: "https://www.bridgehomies.com/software",
+    siteName: "Bridge Homies",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Custom Software Development Services | Bridge Homies",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
     images: ["/og-image.png"],
   },
   title: {
-    absolute: "Custom Software Development Services in Lahore | Bridge Homies",
+    absolute: pageTitle,
   },
-  description:
-    "Custom software development services in Lahore for business systems, SaaS products, web and mobile apps, automation, APIs, integrations, and deployment.",
+  description: pageDescription,
 };
 
 export default function SoftwarePage() {

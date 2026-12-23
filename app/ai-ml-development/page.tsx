@@ -8,20 +8,23 @@ import WorkSection from "@/components/home/work-section";
 
 // ─── SEO Metadata ────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
-  title: { absolute: "ML Model Engineering Services | Bridge Homies" },
+// HIGH-03 / OPP-07 FIX: align /ai-ml-development metadata with AI/ML development services (resolving cannibalization with /blog/ml-model-engineering-services)
+const pageTitle = "AI & ML Development Services | Bridge Homies";
+const pageDescription =
+  "Hire an AI and ML engineering team for custom models, RAG pipelines, LLM integration, and production deployment tailored to your product data.";
 
-  description:
-    "ML model engineering services and AI/ML integration for product teams, including RAG pipelines and LLM integration for your data, systems, and deployment needs.",
+export const metadata: Metadata = {
+  title: { absolute: pageTitle },
+
+  description: pageDescription,
 
   alternates: {
     canonical: "https://www.bridgehomies.com/ai-ml-development",
   },
 
   openGraph: {
-    title: "ML Model Engineering Services | Bridge Homies",
-    description:
-      "ML model engineering services and AI/ML integration for product teams, including RAG pipelines and LLM integration for your data, systems, and deployment needs.",
+    title: pageTitle,
+    description: pageDescription,
     url: "https://www.bridgehomies.com/ai-ml-development",
     siteName: "Bridge Homies",
     type: "website",
@@ -30,16 +33,15 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "ML model engineering services by Bridge Homies",
+        alt: "AI & ML Development Services | Bridge Homies",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "ML Model Engineering Services | Bridge Homies",
-    description:
-      "ML model engineering services and AI/ML integration for product teams, including RAG pipelines and LLM integration for your data, systems, and deployment needs.",
+    title: pageTitle,
+    description: pageDescription,
     images: ["/og-image.png"],
   },
 
@@ -259,7 +261,7 @@ export default function AiMlPage() {
               </div>
 
               <h1 className="text-6xl md:text-8xl lg:text-[7rem] font-black tracking-tighter leading-[0.9] text-gray-900 uppercase">
-                ML Model Engineering{" "}
+                AI &amp; ML Development{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 via-purple-800 to-gray-500">
                   Services.
                 </span>
@@ -273,10 +275,9 @@ export default function AiMlPage() {
 
             <div className="lg:col-span-4 pb-4">
               <p className="text-lg text-gray-600 font-medium leading-relaxed mb-8">
-                We help product and engineering teams scope and build ML model
-                features, RAG pipelines, LLM integrations, and the software
-                needed to operate them. The approach depends on your use case,
-                data, existing systems, and deployment requirements.
+                We design, build, and integrate custom machine learning models,
+                RAG pipelines, and LLM workflows into production software—scoped
+                around your data, security boundaries, and operating budget.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4">

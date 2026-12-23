@@ -107,6 +107,23 @@ const services = [
   },
 ];
 
+// HIGH-02 FIX: link all 13 dedicated service pages from the homepage services section
+const ALL_SERVICE_LINKS: [string, string][] = [
+  ["AI & ML Engineering", "/ai-ml-development"],
+  ["MLOps Consulting Services", "/mlops-consulting-services"],
+  ["Custom Software Development", "/software"],
+  ["Web Application Development", "/webdev"],
+  ["Mobile App Development", "/mobile"],
+  ["SaaS & Product Development", "/saas-product-development"],
+  ["Business Automation", "/business-automation"],
+  ["API & System Integrations", "/api-system-integration"],
+  ["Cloud, DevOps & Deployment", "/cloud-devops"],
+  ["UI/UX & Product Design", "/ui-ux-design"],
+  ["Product Discovery & Planning", "/design"],
+  ["Technical Consulting", "/technical-consulting"],
+  ["Support & Maintenance", "/software-support-maintenance"],
+];
+
 function ServiceCard({ service }: { service: (typeof services)[0] }) {
   const Icon = service.icon;
 
@@ -205,7 +222,7 @@ export default function ServicesSection() {
               letterSpacing: "-2px",
             }}
           >
-            11
+            13
           </div>
           <p className="font-mono text-[11px] text-[#333] tracking-[.15em] uppercase mt-1">
             Services
@@ -260,19 +277,7 @@ export default function ServicesSection() {
           Explore all service areas
         </p>
         <div className="flex flex-wrap gap-x-6 gap-y-3">
-          {[
-            ["AI & ML Engineering", "/ai-ml-development"],
-            ["Custom Software Development", "/software"],
-            ["Web Application Development", "/webdev"],
-            ["Mobile App Development", "/mobile"],
-            ["SaaS & Product Development", "/saas-product-development"],
-            ["Business Automation", "/business-automation"],
-            ["API & System Integrations", "/api-system-integration"],
-            ["Cloud, DevOps & Deployment", "/cloud-devops"],
-            ["UI/UX & Product Design", "/ui-ux-design"],
-            ["Technical Consulting", "/technical-consulting"],
-            ["Support & Maintenance", "/software-support-maintenance"],
-          ].map(([label, href]) => (
+          {ALL_SERVICE_LINKS.map(([label, href]) => (
             <Link
               key={href}
               href={href}

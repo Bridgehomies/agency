@@ -25,19 +25,36 @@ function formatDate(iso: string): string {
   }
 }
 
+// HIGH-02 FIX: map all 12 core commercial service pages to relevant blog topics
 const SERVICE_LINKS = [
-  { href: "/ai-ml-development", label: "AI/ML engineering", terms: ["ai", "ml", "machine learning", "rag", "llm", "mlops", "automation"] },
-  { href: "/software", label: "custom software development", terms: ["saas", "software", "enterprise", "workflow", "integration"] },
-  { href: "/webdev", label: "website development", terms: ["web", "website", "frontend", "next.js", "react"] },
-  { href: "/mobile", label: "mobile app development", terms: ["mobile", "ios", "android", "react native"] },
+  { href: "/mlops-consulting-services", label: "MLOps consulting services", terms: ["mlops", "deployment", "model deployment", "inference", "monitoring", "drift", "kubeflow", "mlflow", "production ml"] },
+  { href: "/ai-ml-development", label: "AI & ML engineering", terms: ["ai", "ml", "machine learning", "rag", "llm", "agent", "nlp", "computer vision", "generative", "model engineering"] },
+  { href: "/cloud-devops", label: "cloud & DevOps services", terms: ["devops", "cloud", "canary", "ci/cd", "docker", "kubernetes", "aws", "infrastructure", "deployment"] },
+  { href: "/saas-product-development", label: "SaaS product development", terms: ["saas", "mvp", "multi-tenant", "subscription", "startup", "product"] },
+  { href: "/business-automation", label: "business process automation", terms: ["automation", "n8n", "workflow", "whatsapp", "crm", "scraping", "pipeline"] },
+  { href: "/api-system-integration", label: "API & system integration", terms: ["api", "integration", "webhook", "erp", "payment", "marketplace", "listing", "sync"] },
+  { href: "/technical-consulting", label: "technical consulting", terms: ["architecture", "consulting", "feasibility", "modernization", "strategy", "audit", "roadmap"] },
+  { href: "/software-support-maintenance", label: "software support & maintenance", terms: ["maintenance", "support", "security", "upgrade", "testing", "performance", "legacy"] },
+  { href: "/ui-ux-design", label: "UI/UX & product design", terms: ["ui", "ux", "design", "wireframe", "prototype", "usability"] },
+  { href: "/webdev", label: "web application development", terms: ["web", "website", "frontend", "next.js", "react", "seo", "portal", "ecommerce"] },
+  { href: "/mobile", label: "mobile app development", terms: ["mobile", "ios", "android", "react native", "flutter"] },
+  { href: "/software", label: "custom software development", terms: ["software", "enterprise", "custom", "backend", "system"] },
 ];
 
-function getRelevantServiceLinks(tags: string[]) {
-  const searchableText = tags.join(" ").toLowerCase();
-  const matches = SERVICE_LINKS.filter((service) =>
-    service.terms.some((term) => searchableText.includes(term))
-  );
-  return (matches.length > 0 ? matches : SERVICE_LINKS.slice(0, 2)).slice(0, 2);
+function getRelevantServiceLinks(tags: string[], category = "", title = "") {
+  const searchableText = [...tags, category, title].join(" ").toLowerCase();
+  const scored = SERVICE_LINKS.map((service) => ({
+    service,
+    score: service.terms.reduce(
+      (acc, term) => acc + (searchableText.includes(term) ? 1 : 0),
+      0
+    ),
+  }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((entry) => entry.service);
+
+  return (scored.length > 0 ? scored : [SERVICE_LINKS[1], SERVICE_LINKS[11]]).slice(0, 3);
 }
 
 // ─── Reading Progress Bar ──────────────────────────────────────────────────
@@ -239,7 +256,7 @@ export default function ArticleViewClient({
   const articleRef = useRef<HTMLElement>(null);
   const [calculatedReadTime, setCalculatedReadTime] = useState(0);
   const [views, setViews] = useState(post.views);
-  const relevantServices = getRelevantServiceLinks(post.tags);
+  const relevantServices = getRelevantServiceLinks(post.tags, post.category, post.title);
   const verifiedInternalAuthor = ["Bridge Homies", "Bridge Homies Team"].includes(post.author.trim());
   const authorRoleLabel = post.authorRole?.trim()
     ? `${post.authorRole.trim()}${verifiedInternalAuthor ? " · Bridge Homies" : ""}`

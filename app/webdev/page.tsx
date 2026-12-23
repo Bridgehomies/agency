@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
 import WebDevClient from "./WebDevClient";
 
+// HIGH-01 FIX: remove "in Lahore" geo-lock; Writer to supply global commercial title & description
+const pageTitle = "Web Application Development Services | Bridge Homies";
+const pageDescription =
+  "Custom web application development for SaaS platforms, customer and vendor portals, marketplaces, and API-driven business systems.";
+
 export const metadata: Metadata = {
   title: {
-    absolute: "Web Application Development Services in Lahore | Bridge Homies",
+    absolute: pageTitle,
   },
-  description:
-    "Web application development services in Lahore for business websites, SaaS platforms, custom web apps, customer and vendor portals, marketplaces, and API-driven systems.",
+  description: pageDescription,
   alternates: {
     canonical: "https://www.bridgehomies.com/webdev",
   },
   openGraph: {
-    title: "Web Application Development Services in Lahore | Bridge Homies",
-    description:
-      "Web application development services in Lahore for business websites, SaaS products, custom applications, portals, e-commerce, and marketplaces.",
+    title: pageTitle,
+    description: pageDescription,
     url: "https://www.bridgehomies.com/webdev",
+    siteName: "Bridge Homies",
     type: "website",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Bridge Homies Website Development Services - Software Developer Company",
+        alt: "Bridge Homies Web Application Development Services",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: pageDescription,
+    images: ["/og-image.png"],
   },
 };
 
