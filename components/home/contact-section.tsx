@@ -7,14 +7,40 @@ import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/components/ui/use-toast"
 import { Mail, MapPin, Phone, Send } from "lucide-react"
 import emailjs from "@emailjs/browser"
+import { parsePhoneNumberFromString, isSupportedCountry } from "libphonenumber-js/max"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
+// ISO 3166-1 alpha-2 country and territory codes.
+const countryCodes = "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ")
+const countryNames = new Intl.DisplayNames(["en"], { type: "region" })
+const countries = countryCodes
+  .map(code => ({ code, name: countryNames.of(code) ?? code }))
+  .sort((a, b) => a.name.localeCompare(b.name))
 
 export default function ContactSection() {
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [country, setCountry] = useState("")
   const { toast } = useToast()
   const formRef = useRef<HTMLFormElement | null>(null)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    if (isSubmitting || !e.currentTarget.reportValidity()) return
+    if (!country) {
+      document.getElementById("from_country")?.focus()
+      toast({ title: "Select a country", variant: "destructive" })
+      return
+    }
+    const phoneInput = e.currentTarget.elements.namedItem("from_phone") as HTMLInputElement
+    const defaultCountry = isSupportedCountry(country) ? country : undefined
+    const phone = parsePhoneNumberFromString(phoneInput.value, { defaultCountry, extract: false })
+    const type = phone?.getType()
+    if (!phone?.isValid() || (type !== "MOBILE" && type !== "FIXED_LINE_OR_MOBILE")) {
+      phoneInput.setCustomValidity("Enter a valid mobile number, including the country code if needed.")
+      phoneInput.reportValidity()
+      return
+    }
+    phoneInput.value = phone.number
     setIsSubmitting(true)
 
     emailjs
@@ -32,6 +58,7 @@ export default function ContactSection() {
             description: "We'll get back to you as soon as possible.",
           })
           formRef.current?.reset()
+          setCountry("")
         },
         (error) => {
           setIsSubmitting(false)
@@ -118,6 +145,9 @@ export default function ContactSection() {
                     id="from_name"
                     name="from_name"
                     placeholder="Your name"
+                    autoComplete="name"
+                    pattern={String.raw`[\p{L}\p{M}]+( [\p{L}\p{M}]+)*`}
+                    title="Enter letters and spaces only."
                     required
                     className="bg-background"
                   />
@@ -130,6 +160,7 @@ export default function ContactSection() {
                     id="reply_to"
                     name="reply_to"
                     type="email"
+                    autoComplete="email"
                     placeholder="Your email"
                     required
                     className="bg-background"
@@ -144,7 +175,12 @@ export default function ContactSection() {
                 <Input
                   id="from_phone"
                   name="from_phone"
-                  placeholder="Your Phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder="+92 300 1234567"
+                  onChange={event => event.currentTarget.setCustomValidity("")}
+                  title="Enter a mobile number with its country code, using digits and optional spaces."
                   required
                   className="bg-background"
                 />
@@ -154,13 +190,25 @@ export default function ContactSection() {
                 <label htmlFor="from_country" className="text-sm font-medium">
                   Country
                 </label>
-                <Input
-                  id="from_country"
-                  name="from_country"
-                  placeholder="Your country"
+                <Select
+                  value={country}
+                  onValueChange={value => {
+                    setCountry(value)
+                    const phone = formRef.current?.elements.namedItem("from_phone") as HTMLInputElement | null
+                    phone?.setCustomValidity("")
+                  }}
                   required
-                  className="bg-background"
-                />
+                >
+                  <SelectTrigger id="from_country" className="bg-background" aria-label="Country">
+                    <SelectValue placeholder="Select a country" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map(({ code, name }) => (
+                      <SelectItem key={code} value={code} textValue={name}>{name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <input type="hidden" name="from_country" value={country ? countryNames.of(country) ?? country : ""} />
               </div>
 
               <div className="space-y-2">

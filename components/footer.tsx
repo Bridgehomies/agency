@@ -218,7 +218,7 @@ export default function Footer() {
       <div className="grid grid-cols-1 md:grid-cols-3 border-t border-white/[0.08]">
         <div className="flex items-center px-6 lg:px-10 py-[18px] md:border-r md:border-white/[0.08]">
           <span className="text-[11px] text-white/18 tracking-[0.3px]">
-            © {new Date().getFullYear()} Bridge Homies. All rights reserved.
+            © 2027 Bridge Homies. All rights reserved.
           </span>
         </div>
 
