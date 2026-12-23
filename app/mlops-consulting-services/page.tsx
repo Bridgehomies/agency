@@ -6,14 +6,16 @@ import Footer from "@/components/footer";
 const pageUrl = "https://www.bridgehomies.com/mlops-consulting-services";
 
 export const metadata: Metadata = {
-  title: { absolute: "MLOps Consulting Services | Bridge Homies" },
+  title: {
+    absolute: "MLOps Consulting & Implementation Services | Bridge Homies",
+  },
   description:
-    "Plan ML model deployment, CI/CD pipelines, registries, monitoring, retraining, and production runbooks with a Lahore-based MLOps consulting team.",
+    "MLOps consulting and implementation services for ML model deployment, CI/CD pipelines, model registries, drift monitoring, and cloud infrastructure on AWS, GCP, and Azure.",
   alternates: { canonical: pageUrl },
   openGraph: {
-    title: "MLOps Consulting Services | Bridge Homies",
+    title: "MLOps Consulting & Implementation Services | Bridge Homies",
     description:
-      "Plan ML model deployment, CI/CD pipelines, registries, monitoring, retraining, and production runbooks with a Lahore-based team.",
+      "MLOps consulting and implementation services for ML model deployment, CI/CD pipelines, model registries, drift monitoring, and cloud infrastructure.",
     url: pageUrl,
     siteName: "Bridge Homies",
     type: "website",
@@ -28,9 +30,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "MLOps Consulting Services | Bridge Homies",
+    title: "MLOps Consulting & Implementation Services | Bridge Homies",
     description:
-      "Plan ML model deployment, CI/CD pipelines, registries, monitoring, retraining, and production runbooks with a Lahore-based team.",
+      "MLOps consulting and implementation services for ML model deployment, CI/CD pipelines, model registries, drift monitoring, and cloud infrastructure.",
     images: ["/og-image.png"],
   },
 };
@@ -110,12 +112,30 @@ const process = [
 ];
 
 const deliveryAreas = [
-  ["Lifecycle", "Model and data versioning"],
-  ["Pipelines", "Training, deployment, and retraining workflows"],
-  ["Serving", "Model serving and inference"],
-  ["Observability", "Monitoring for model quality, performance, and cost"],
-  ["Release controls", "Validation, rollback, ownership, and handover"],
-  ["Governance", "Access, audit trails, documentation, and runbooks"],
+  ["Cloud ML Platforms", "AWS SageMaker, Google Cloud Vertex AI, Azure Machine Learning, and self-hosted GPU clusters"],
+  ["Pipelines & Orchestration", "Apache Airflow, Kubeflow Pipelines, Dagster, Prefect, and GitHub Actions / GitLab CI for ML"],
+  ["Experiment & Model Registry", "MLflow, Weights & Biases, DVC, and containerised artifact promotion"],
+  ["Model Serving & Inference", "FastAPI, TorchServe, Triton Inference Server, vLLM, Docker, and Kubernetes autoscaling"],
+  ["Observability & Drift", "Evidently AI, Prometheus, Grafana, latency/cost telemetry, and data/concept drift alerts"],
+  ["Infrastructure & Governance", "Terraform, IAM/RBAC, audit trails, rollback controls, and production runbooks"],
+];
+
+const engagementModels = [
+  {
+    model: "MLOps Consulting & Audit",
+    bestFor: "Teams with manual deployments, unclear architecture, or rising ML ops risk",
+    deliverables: "Lifecycle audit, target architecture, tool selection, governance & cost roadmap",
+  },
+  {
+    model: "MLOps Implementation Services",
+    bestFor: "Teams ready to build CI/CD, registries, serving, and drift monitoring in production",
+    deliverables: "Working pipelines, IaC (Terraform), model registry, automated testing, and runbooks",
+  },
+  {
+    model: "Ongoing MLOps Support",
+    bestFor: "Growing AI/ML products needing continuous retraining, scaling, and reliability",
+    deliverables: "Retraining automation, SLA monitoring, cost optimization, and incident response",
+  },
 ];
 
 const faqs = [
@@ -520,6 +540,32 @@ export default function MLOpsConsultingServicesPage() {
                 <div className="md:col-span-8 text-gray-600">{scope}</div>
               </div>
             ))}
+          </div>
+
+          <div className="mt-20">
+            <h3 className="text-2xl md:text-3xl font-black tracking-tight mb-6">
+              MLOps Consulting vs. Implementation Engagement Models
+            </h3>
+            <div className="overflow-x-auto border border-gray-200">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-900 text-white text-xs uppercase tracking-wider">
+                    <th className="p-4 font-bold">Engagement Model</th>
+                    <th className="p-4 font-bold">Best For</th>
+                    <th className="p-4 font-bold">Key Deliverables</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 text-sm">
+                  {engagementModels.map((row) => (
+                    <tr key={row.model} className="bg-white hover:bg-gray-50">
+                      <td className="p-4 font-bold text-gray-900">{row.model}</td>
+                      <td className="p-4 text-gray-600">{row.bestFor}</td>
+                      <td className="p-4 text-gray-600">{row.deliverables}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
