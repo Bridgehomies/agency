@@ -9,8 +9,7 @@ export const metadata: Metadata = {
   title: {
     absolute: "MLOps Consulting & Implementation Services | Bridge Homies",
   },
-  description:
-    "MLOps consulting and implementation services for ML model deployment, CI/CD pipelines, model registries, drift monitoring, and cloud infrastructure on AWS, GCP, and Azure.",
+  description: "MLOps consulting and implementation for model deployment, CI/CD pipelines, model registries, drift monitoring, and AWS, GCP, or Azure infrastructure.",
   alternates: { canonical: pageUrl },
   openGraph: {
     title: "MLOps Consulting & Implementation Services | Bridge Homies",

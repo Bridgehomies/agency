@@ -22,8 +22,5 @@ Allow: /
 Disallow: /admin/*
 Disallow: /api/*
 
-# Host
-Host: https://www.bridgehomies.com
-
 # Sitemaps
 Sitemap: https://www.bridgehomies.com/sitemap.xml

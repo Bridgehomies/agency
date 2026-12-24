@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 const schema = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  "@id": "https://www.bridgehomies.com/products/#page",
+  "@id": "https://www.bridgehomies.com/products#page",
   name: "Software Products by Bridge Homies",
   url: "https://www.bridgehomies.com/products",
   description:

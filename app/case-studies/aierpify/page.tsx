@@ -4,8 +4,7 @@ import type { CaseStudyData } from "@/lib/case-study-types"
 
 export const metadata: Metadata = {
   title: { absolute: "Aierpify Case Study: FBR & PRAL E-Invoicing | Bridge Homies" },
-  description:
-    "See how Bridge Homies built Aierpify, a Pakistani FBR and PRAL e-invoicing platform with invoice creation, validation, submission workflows, QR and IRN generation, and status tracking.",
+  description: "How Bridge Homies built Aierpify, a Pakistani FBR and PRAL e-invoicing platform with invoice validation, QR and IRN generation, and status tracking.",
   alternates: { canonical: "https://www.bridgehomies.com/case-studies/aierpify" },
 }
 

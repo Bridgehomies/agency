@@ -42,7 +42,7 @@ const schema = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://www.bridgehomies.com/ui-ux-design/#webpage",
+      "@id": "https://www.bridgehomies.com/ui-ux-design#webpage",
       url: "https://www.bridgehomies.com/ui-ux-design",
       name: "UI/UX Design Services in Lahore | Bridge Homies",
       description:
@@ -67,7 +67,7 @@ const schema = {
     },
     {
       "@type": "Service",
-      "@id": "https://www.bridgehomies.com/ui-ux-design/#service",
+      "@id": "https://www.bridgehomies.com/ui-ux-design#service",
       name: "UI/UX Design Services in Lahore",
       provider: { "@id": "https://www.bridgehomies.com/#organization" },
       url: "https://www.bridgehomies.com/ui-ux-design",

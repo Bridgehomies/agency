@@ -32,14 +32,9 @@ Location: Lahore, Punjab, Pakistan
   },
 };
 
-export function markdownForPath(pathname: string): string {
-  const page = pages[pathname] ?? {
-    title: "Bridge Homies",
-    description: "Bridge Homies software development and AI/ML engineering services.",
-    body: `# Bridge Homies
-
-This page is available as HTML. Use the [site map](${SITE_URL}/sitemap.xml), [agent information](${SITE_URL}/llms.txt), or [contact page](${SITE_URL}/contact) to find the right next page.`,
-  };
+export function markdownForPath(pathname: string): string | null {
+  const page = pages[pathname];
+  if (!page) return null;
 
   return `---\ntitle: ${page.title}\ndescription: ${page.description}\nurl: ${SITE_URL}${pathname === "/" ? "" : pathname}\n---\n\n${page.body}\n`;
 }

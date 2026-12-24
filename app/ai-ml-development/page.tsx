@@ -65,7 +65,7 @@ const schema = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://www.bridgehomies.com/ai-ml-development/#webpage",
+      "@id": "https://www.bridgehomies.com/ai-ml-development#webpage",
       url: "https://www.bridgehomies.com/ai-ml-development",
       name: "ML Model Engineering Services | Bridge Homies",
       description:
@@ -92,7 +92,7 @@ const schema = {
     },
     {
       "@type": "Service",
-      "@id": "https://www.bridgehomies.com/ai-ml-development/#service",
+      "@id": "https://www.bridgehomies.com/ai-ml-development#service",
       name: "ML Model Engineering Services",
       alternateName: [
         "AI/ML Engineering Services",

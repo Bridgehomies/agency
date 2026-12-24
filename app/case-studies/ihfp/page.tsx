@@ -4,8 +4,7 @@ import type { CaseStudyData } from "@/lib/case-study-types"
 
 export const metadata: Metadata = {
   title: { absolute: "IHFP Case Study: Pigeon Community Platform | Bridge Homies" },
-  description:
-    "See how Bridge Homies built IHFP, a pigeon community and tournament platform with user profiles, judge assignments, manual time submissions, admin approvals, dashboards, and notifications.",
+  description: "How Bridge Homies built IHFP, a pigeon community and tournament platform with judge assignments, manual time submissions, admin approvals, and dashboards.",
   alternates: { canonical: "https://www.bridgehomies.com/case-studies/ihfp" },
 }
 

@@ -61,7 +61,7 @@ const schema = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://www.bridgehomies.com/mobile/#webpage",
+      "@id": "https://www.bridgehomies.com/mobile#webpage",
       url: "https://www.bridgehomies.com/mobile",
       name: pageTitle,
       description: pageDescription,
@@ -87,7 +87,7 @@ const schema = {
     },
     {
       "@type": "Service",
-      "@id": "https://www.bridgehomies.com/mobile/#service",
+      "@id": "https://www.bridgehomies.com/mobile#service",
       name: "Mobile App Development Services",
       alternateName: [
         "iOS App Development",
@@ -104,7 +104,7 @@ const schema = {
     },
     {
       "@type": "FAQPage",
-      "@id": "https://www.bridgehomies.com/mobile/#faq",
+      "@id": "https://www.bridgehomies.com/mobile#faq",
       mainEntity: [
         {
           "@type": "Question",

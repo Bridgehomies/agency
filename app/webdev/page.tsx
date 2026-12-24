@@ -42,7 +42,7 @@ const schema = {
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://www.bridgehomies.com/webdev/#webpage",
+      "@id": "https://www.bridgehomies.com/webdev#webpage",
       url: "https://www.bridgehomies.com/webdev",
       name: "Web Application Development Services in Lahore | Bridge Homies",
       description:
@@ -67,7 +67,7 @@ const schema = {
     },
     {
       "@type": "Service",
-      "@id": "https://www.bridgehomies.com/webdev/#service",
+      "@id": "https://www.bridgehomies.com/webdev#service",
       name: "Web Application Development Services",
       provider: { "@id": "https://www.bridgehomies.com/#organization" },
       url: "https://www.bridgehomies.com/webdev",

@@ -7,8 +7,7 @@ export const metadata: Metadata = {
   title: {
     absolute: "Software Product Discovery and MVP Planning | Bridge Homies",
   },
-  description:
-    "Software product discovery and MVP planning for teams in Lahore and internationally. Map user workflows, define requirements, prioritize features, and scope the first release.",
+  description: "Software product discovery and MVP planning for Lahore and global teams. Map user workflows, define requirements, prioritize features, and scope v1.",
   alternates: { canonical: "https://www.bridgehomies.com/design" },
   openGraph: {
     title: "Software Product Discovery and MVP Planning | Bridge Homies",

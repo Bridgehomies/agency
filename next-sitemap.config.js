@@ -201,6 +201,9 @@ module.exports = {
         disallow: ["/admin/*", "/api/*"],
       },
     ],
+    // AUD-08: Strip non-standard Yandex-only Host directive emitted by next-sitemap.
+    transformRobotsTxt: async (_, robotsTxt) =>
+      robotsTxt.replace(/^# Host\nHost: .*\n\n?/m, ""),
   },
 
   // Submission and policy pages are noindex but crawlable so search engines

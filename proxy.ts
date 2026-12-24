@@ -4,7 +4,10 @@ import { markdownForPath, prefersMarkdown } from "@/lib/agent-markdown";
 export function proxy(request: NextRequest) {
   if (!prefersMarkdown(request.headers.get("accept"))) return NextResponse.next();
 
-  return new NextResponse(markdownForPath(request.nextUrl.pathname), {
+  const markdown = markdownForPath(request.nextUrl.pathname);
+  if (!markdown) return NextResponse.next();
+
+  return new NextResponse(markdown, {
     status: 200,
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",

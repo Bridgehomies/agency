@@ -4,36 +4,32 @@ import Footer from "@/components/footer";
 import WorkSection from "@/components/home/work-section";
 import Link from "next/link";
 
+// AUD-05 FIX: replace overlong description (190 chars in schema) with Writer placeholder (<= 155 chars)
+const pageTitle = "Custom Software Development Services | Bridge Homies";
+const pageDescription = "Custom software development for SaaS products, business systems, web and mobile apps, workflow automation, API integrations, and ongoing support.";
+
 const schema = {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebPage",
-      "@id": "https://www.bridgehomies.com/software/#webpage",
+      "@id": "https://www.bridgehomies.com/software#webpage",
       url: "https://www.bridgehomies.com/software",
-      name: "Custom Software Development Services in Lahore | Bridge Homies",
-      description:
-        "Bridge Homies provides custom software development services in Lahore and builds SaaS products, business systems, web and mobile applications, APIs, and integrations for international teams.",
+      name: pageTitle,
+      description: pageDescription,
     },
     {
       "@type": "Service",
-      "@id": "https://www.bridgehomies.com/software/#service",
+      "@id": "https://www.bridgehomies.com/software#service",
       name: "Custom Software Development Services",
       provider: { "@id": "https://www.bridgehomies.com/#organization" },
       url: "https://www.bridgehomies.com/software",
-      description:
-        "Custom software development services in Lahore for SaaS products, business systems, web and mobile applications, workflow automation, APIs, integrations, deployment, and ongoing support.",
+      description: pageDescription,
       serviceType: "Custom Software Development Services",
       areaServed: "Worldwide",
     },
   ],
 };
-
-// HIGH-01 / OPP-11 FIX: remove "in Lahore" geo-lock; Writer to supply global commercial title & description
-// LOW-01 FIX: standardize canonical and og:url to absolute https://www.bridgehomies.com/software
-const pageTitle = "Custom Software Development Services | Bridge Homies";
-const pageDescription =
-  "Custom software development for business systems, SaaS products, web and mobile apps, workflow automation, APIs, and ongoing deployment.";
 
 export const metadata = {
   alternates: { canonical: "https://www.bridgehomies.com/software" },

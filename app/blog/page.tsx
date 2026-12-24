@@ -7,8 +7,7 @@ import { getPublishedBlogs } from "@/lib/blog";
 
 export const metadata: Metadata = {
   title: "AI Engineering & SaaS Development Blog",
-  description:
-    "In-depth articles on SaaS development, custom web apps, AI integrations, automation, and software engineering. Written by practitioners for founders and developers.",
+  description: "Practical articles on SaaS development, custom web apps, AI integrations, workflow automation, and software engineering for founders and developers.",
   alternates: { canonical: "/blog" },
   robots: {
     index: true,
